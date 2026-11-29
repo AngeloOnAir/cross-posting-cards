@@ -1,0 +1,21 @@
+{
+  "apiVersion": 2,
+  "name": "cpc/cross-posting-card",
+  "title": "Cross-posting Card",
+  "category": "widgets",
+  "icon": "id-alt",
+  "description": "Displays a 400×400 card linking to another post or cross-post.",
+  "textdomain": "cross-posting-cards",
+  "keywords": ["cross-post", "card", "post", "featured", "cpc"],
+  "attributes": {
+    "acf_key":       { "type": "string",  "default": "" },
+    "excerpt_chars": { "type": "number",  "default": 240 },
+    "show_button":   { "type": "boolean", "default": false },
+    "button_label":  { "type": "string",  "default": "Learn more" }
+  },
+  "supports": {
+    "align": ["left", "center", "right", "wide", "full"],
+    "spacing": { "margin": true, "padding": true }
+  },
+  "editorScript": "cpc-editor"
+}

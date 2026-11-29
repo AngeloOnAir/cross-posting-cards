@@ -1,0 +1,128 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Cross-posting Cards 1.0\n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: en_US\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.8\n"
+
+msgid "Untitled"
+msgstr "Untitled"
+
+msgid "No post selected"
+msgstr "No post selected"
+
+msgid "Cross-posting Card"
+msgstr "Cross-posting Card"
+
+msgid "Displays a 400×400 card linking to another post or cross-post."
+msgstr "Displays a 400×400 card linking to another post or cross-post."
+
+msgid "Target Post"
+msgstr "Target Post"
+
+msgid "Target URL (optional)"
+msgstr "Target URL (optional)"
+
+msgid "If set and points to a local post, the post will be resolved and used."
+msgstr "If set and points to a local post, the post will be resolved and used."
+
+msgid "Cross-posting Cards – Settings"
+msgstr "Cross-posting Cards – Settings"
+
+msgid "Cross-posting Cards – Options"
+msgstr "Cross-posting Cards – Options"
+
+msgid "Configure how the Cross-posting Card collects and displays content."
+msgstr "Configure how the Cross-posting Card collects and displays content."
+
+msgid "ACF selectors (one per line)"
+msgstr "ACF selectors (one per line)"
+
+msgid "The first non-empty field will be used. If none matches, the post content will be used as fallback."
+msgstr "The first non-empty field will be used. If none matches, the post content will be used as fallback."
+
+msgid "Excerpt length (characters)"
+msgstr "Excerpt length (characters)"
+
+msgid "0 disables trimming."
+msgstr "0 disables trimming."
+
+msgid "Show elements"
+msgstr "Show elements"
+
+msgid "Author"
+msgstr "Author"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Category/terms"
+msgstr "Category/terms"
+
+msgid "Placeholders (optional)"
+msgstr "Placeholders (optional)"
+
+msgid "Used only when the real value is missing."
+msgstr "Used only when the real value is missing."
+
+msgid "Preferred ACF field (optional)"
+msgstr "Preferred ACF field (optional)"
+
+msgid "If set, this field is attempted first. Otherwise selectors from Settings are used."
+msgstr "If set, this field is attempted first. Otherwise selectors from Settings are used."
+
+msgid "0 = no trimming"
+msgstr "0 = no trimming"
+
+msgid "Show “Learn more” button"
+msgstr "Show “Learn more” button"
+
+msgid "When enabled, a call-to-action button may be displayed by your theme."
+msgstr "When enabled, a call-to-action button may be displayed by your theme."
+
+msgid "Button label"
+msgstr "Button label"
+
+msgid "Learn more"
+msgstr "Learn more"
+
+msgid "Cross-posting Card – Settings"
+msgstr "Cross-posting Card – Settings"
+
+# --- NEW STRINGS ADDED ---
+msgid "No ACF selectors found. Add them in Settings → Cross-posting Cards."
+msgstr "No ACF selectors found. Add them in Settings → Cross-posting Cards."
+
+msgid "Open settings"
+msgstr "Open settings"
+
+msgid "Preferred ACF field (target)"
+msgstr "Preferred ACF field (target)"
+
+msgid "Show button"
+msgstr "Show button"
+
+msgid "— Select ACF field —"
+msgstr "— Select ACF field —"
+
+msgid "Block rendering error:"
+msgstr "Block rendering error:"
+
+msgid "Cross-posting Cards"
+msgstr "Cross-posting Cards"
+
+msgid ""
+"example:\n"
+"field_summary\n"
+"custom_excerpt"
+msgstr ""
+"example:\n"
+"field_summary\n"
+"custom_excerpt"

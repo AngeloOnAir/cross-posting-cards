@@ -1,0 +1,121 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Cross-posting Cards 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: ChatGPT GPT-5\n"
+
+#: blocco-consigliato.php
+msgid "Untitled"
+msgstr ""
+
+msgid "No post selected"
+msgstr ""
+
+msgid "Cross-posting Card"
+msgstr ""
+
+msgid "Displays a 400×400 card linking to another post or cross-post."
+msgstr ""
+
+msgid "Target Post"
+msgstr ""
+
+msgid "Target URL (optional)"
+msgstr ""
+
+msgid "If set and points to a local post, the post will be resolved and used."
+msgstr ""
+
+msgid "Cross-posting Cards – Settings"
+msgstr ""
+
+msgid "Cross-posting Cards – Options"
+msgstr ""
+
+msgid "Configure how the Cross-posting Card collects and displays content."
+msgstr ""
+
+msgid "ACF selectors (one per line)"
+msgstr ""
+
+msgid "The first non-empty field will be used. If none matches, the post content will be used as fallback."
+msgstr ""
+
+msgid "Excerpt length (characters)"
+msgstr ""
+
+msgid "0 disables trimming."
+msgstr ""
+
+msgid "Show elements"
+msgstr ""
+
+msgid "Author"
+msgstr ""
+
+msgid "Date"
+msgstr ""
+
+msgid "Category/terms"
+msgstr ""
+
+msgid "Placeholders (optional)"
+msgstr ""
+
+msgid "Used only when the real value is missing."
+msgstr ""
+
+msgid "Preferred ACF field (optional)"
+msgstr ""
+
+msgid "If set, this field is attempted first. Otherwise selectors from Settings are used."
+msgstr ""
+
+msgid "0 = no trimming"
+msgstr ""
+
+msgid "Show “Learn more” button"
+msgstr ""
+
+msgid "When enabled, a call-to-action button may be displayed by your theme."
+msgstr ""
+
+msgid "Button label"
+msgstr ""
+
+msgid "Learn more"
+msgstr ""
+
+msgid "Cross-posting Card – Settings"
+msgstr ""
+
+# --- NEW STRINGS FROM JS AND OTHER FILES ---
+
+msgid "No ACF selectors found. Add them in Settings → Cross-posting Cards."
+msgstr ""
+
+msgid "Open settings"
+msgstr ""
+
+msgid "Preferred ACF field (target)"
+msgstr ""
+
+msgid "Show button"
+msgstr ""
+
+msgid "— Select ACF field —"
+msgstr ""
+
+msgid "Block rendering error:"
+msgstr ""
+
+msgid "Cross-posting Cards"
+msgstr ""
+
+msgid ""
+"example:\n"
+"field_summary\n"
+"custom_excerpt"
+msgstr ""

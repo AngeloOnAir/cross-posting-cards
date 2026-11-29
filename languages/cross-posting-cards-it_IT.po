@@ -1,0 +1,132 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Cross-posting Cards 1.0\n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.8\n"
+
+#: blocco-consigliato.php
+msgid "Untitled"
+msgstr "Senza titolo"
+
+msgid "Gutenberg dynamic block for cross-post summaries/cards. Keys/names configurable under Settings → Cross-posting Cards."
+msgstr "Blocco dinamico Gutenberg per schede di cross-post. Chiavi/nome configurabili in Impostazioni → Cross-posting Cards."
+
+msgid "No post selected"
+msgstr "Nessun articolo selezionato"
+
+msgid "Cross-posting Card"
+msgstr "Card di Cross-posting"
+
+msgid "Displays a 400×400 card linking to another post or cross-post."
+msgstr "Mostra una card 400×400 con collegamento a un altro articolo o cross-post."
+
+msgid "Target Post"
+msgstr "Articolo di destinazione"
+
+msgid "Target URL (optional)"
+msgstr "URL di destinazione (opzionale)"
+
+msgid "If set and points to a local post, the post will be resolved and used."
+msgstr "Se impostato e punta a un post locale, verrà risolto e utilizzato."
+
+msgid "Cross-posting Cards – Settings"
+msgstr "Cross-posting Cards – Impostazioni"
+
+msgid "Cross-posting Cards – Options"
+msgstr "Cross-posting Cards – Opzioni"
+
+msgid "Configure how the Cross-posting Card collects and displays content."
+msgstr "Configura come la Card di Cross-posting raccoglie e mostra i contenuti."
+
+msgid "ACF selectors (one per line)"
+msgstr "Selettori ACF (uno per riga)"
+
+msgid "The first non-empty field will be used. If none matches, the post content will be used as fallback."
+msgstr "Verrà usato il primo campo non vuoto. Se nessuno corrisponde, verrà utilizzato il contenuto del post."
+
+msgid "Excerpt length (characters)"
+msgstr "Lunghezza estratto (caratteri)"
+
+msgid "0 disables trimming."
+msgstr "0 disattiva il taglio."
+
+msgid "Show elements"
+msgstr "Mostra elementi"
+
+msgid "Author"
+msgstr "Autore"
+
+msgid "Date"
+msgstr "Data"
+
+msgid "Category/terms"
+msgstr "Categorie/termini"
+
+msgid "Placeholders (optional)"
+msgstr "Segnaposto (opzionali)"
+
+msgid "Used only when the real value is missing."
+msgstr "Usati solo quando il valore reale è assente."
+
+msgid "Preferred ACF field (optional)"
+msgstr "Campo ACF preferito (opzionale)"
+
+msgid "If set, this field is attempted first. Otherwise selectors from Settings are used."
+msgstr "Se impostato, questo campo verrà tentato per primo. Altrimenti verranno usati i selettori dalle Impostazioni."
+
+msgid "0 = no trimming"
+msgstr "0 = nessun taglio"
+
+msgid "Show “Learn more” button"
+msgstr "Mostra pulsante “Scopri di più”"
+
+msgid "When enabled, a call-to-action button may be displayed by your theme."
+msgstr "Se abilitato, il tema può mostrare un pulsante di call-to-action."
+
+msgid "Button label"
+msgstr "Testo del pulsante"
+
+msgid "Learn more"
+msgstr "Scopri di più"
+
+msgid "Cross-posting Card – Settings"
+msgstr "Card di Cross-posting – Impostazioni"
+
+# --- NUOVE STRINGHE AGGIUNTE ---
+msgid "No ACF selectors found. Add them in Settings → Cross-posting Cards."
+msgstr "Nessun selettore ACF trovato. Aggiungili in Impostazioni → Cross-posting Cards."
+
+msgid "Open settings"
+msgstr "Apri impostazioni"
+
+msgid "Preferred ACF field (target)"
+msgstr "Campo ACF preferito (destinazione)"
+
+msgid "Show button"
+msgstr "Mostra pulsante"
+
+msgid "— Select ACF field —"
+msgstr "— Seleziona campo ACF —"
+
+msgid "Block rendering error:"
+msgstr "Errore durante il rendering del blocco:"
+
+msgid "Cross-posting Cards"
+msgstr "Card di Cross-posting"
+
+msgid ""
+"example:\n"
+"field_summary\n"
+"custom_excerpt"
+msgstr ""
+"esempio:\n"
+"field_summary\n"
+"custom_excerpt"
