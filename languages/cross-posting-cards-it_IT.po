@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Cross-posting Cards 1.0\n"
+"Project-Id-Version: Cross-posting Cards 1.1.0\n"
 "POT-Creation-Date: \n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
@@ -130,3 +130,66 @@ msgstr ""
 "esempio:\n"
 "field_summary\n"
 "custom_excerpt"
+
+msgid "Gutenberg dynamic block for cross-post summaries/cards. Select the target in the block or via an ACF relationship field; excerpt fields configurable under Settings → Cross-posting Cards."
+msgstr "Blocco dinamico Gutenberg per schede di cross-post. Seleziona la destinazione nel blocco o tramite un campo relazione ACF; campi per l’estratto configurabili in Impostazioni → Cross-posting Cards."
+
+msgid "Displays a card linking to another post or page, selected in the block or provided by an ACF relationship field."
+msgstr "Mostra una card collegata a un altro articolo o pagina, selezionati nel blocco o forniti da un campo relazione ACF."
+
+msgid "Cross-posting Card: select a published post or page in the block settings, or set an ACF relationship field on this content. Nothing is shown to visitors until a valid target is selected."
+msgstr "Card di Cross-posting: seleziona un articolo o una pagina pubblicati nelle impostazioni del blocco, oppure imposta un campo relazione ACF su questo contenuto. Ai visitatori non viene mostrato nulla finché non è selezionata una destinazione valida."
+
+msgid "Cross-posting Card: the selected target is not published, so nothing is shown to visitors. Publish it or choose another target in the block settings."
+msgstr "Card di Cross-posting: la destinazione selezionata non è pubblicata, quindi ai visitatori non viene mostrato nulla. Pubblicala o scegli un’altra destinazione nelle impostazioni del blocco."
+
+msgid "Cross-posting Card: the selected target could not be found, so nothing is shown to visitors. Choose a published post or page in the block settings."
+msgstr "Card di Cross-posting: la destinazione selezionata non è stata trovata, quindi ai visitatori non viene mostrato nulla. Scegli un articolo o una pagina pubblicati nelle impostazioni del blocco."
+
+msgid "Cross-posting Card: rendering error. Details are available in the PHP error log."
+msgstr "Card di Cross-posting: errore di rendering. I dettagli sono disponibili nel log degli errori PHP."
+
+msgid "Select the target post or page directly in the block. These settings control the excerpt source fields and the card metadata."
+msgstr "Seleziona articolo o pagina di destinazione direttamente nel blocco. Queste impostazioni controllano i campi sorgente per l’estratto e i metadati della card."
+
+msgid "ACF excerpt fields (one per line)"
+msgstr "Campi ACF per l’estratto (uno per riga)"
+
+msgid "Text fields read from the target content, in order: the first non-empty one becomes the excerpt. If none matches, the target content is used. For compatibility, an ACF relationship field on the host content listed here can still provide the target when none is selected in the block."
+msgstr "Campi testuali letti dal contenuto di destinazione, in ordine: il primo non vuoto diventa l’estratto. Se nessuno corrisponde, viene usato il contenuto di destinazione. Per compatibilità, un campo relazione ACF sul contenuto ospite elencato qui può ancora fornire la destinazione quando nel blocco non ne è selezionata alcuna."
+
+msgid "Default for blocks without their own excerpt length. 0 disables trimming."
+msgstr "Valore predefinito per i blocchi senza una propria lunghezza estratto. 0 disattiva il taglio."
+
+msgid "Target content"
+msgstr "Contenuto di destinazione"
+
+msgid "Target post or page"
+msgstr "Articolo o pagina di destinazione"
+
+msgid "Type at least 2 characters and choose a published post or page. This takes precedence over ACF fields."
+msgstr "Digita almeno 2 caratteri e scegli un articolo o una pagina pubblicati. Questa scelta ha precedenza sui campi ACF."
+
+msgid "Search published content…"
+msgstr "Cerca contenuti pubblicati…"
+
+msgid "Used only if no post is selected above. Must point to a local published post or page."
+msgstr "Usato solo se sopra non è selezionato alcun contenuto. Deve puntare a un articolo o una pagina locali pubblicati."
+
+msgid "ACF relationship field on this content (optional)"
+msgstr "Campo relazione ACF su questo contenuto (opzionale)"
+
+msgid "Advanced/legacy: an ACF post object or relationship field on the current content. Used only if no target is selected above."
+msgstr "Avanzato/legacy: campo ACF post object o relazione sul contenuto corrente. Usato solo se sopra non è selezionata alcuna destinazione."
+
+msgid "No ACF excerpt fields configured. The card will use the target content; you can add excerpt fields in Settings → Cross-posting Cards."
+msgstr "Nessun campo ACF per l’estratto configurato. La card userà il contenuto di destinazione; puoi aggiungere campi per l’estratto in Impostazioni → Cross-posting Cards."
+
+msgid "Card options"
+msgstr "Opzioni card"
+
+msgid "Empty = global setting (%d characters). 0 = no trimming."
+msgstr "Vuoto = impostazione globale (%d caratteri). 0 = nessun taglio."
+
+msgid "Leave empty to use the default label."
+msgstr "Lascia vuoto per usare il testo predefinito."
