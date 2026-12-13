@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:  Cross-posting Cards
- * Description:  Gutenberg dynamic block for cross-post summaries/cards. Keys/names configurable under Settings → Cross-posting Cards.
- * Version:  1.0
+ * Description:  Gutenberg dynamic block for cross-post summaries/cards. Select the target in the block or via an ACF relationship field; excerpt fields configurable under Settings → Cross-posting Cards.
+ * Version:  1.1.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Requires Plugins: advanced-custom-fields
@@ -149,14 +149,19 @@ function cpc_get_meta_html( $post_id ) {
 	return $parts ? '<div class="cpc-card__meta">' . implode( ' · ', $parts ) . '</div>' : '';
 }
 
-/** Sorgente contenuto */
+/** Sorgente contenuto (solo testo: mai valori relazione/ID come estratto) */
 function cpc_get_source_content( $post_id ) {
 	$selectors = cpc_get_acf_selectors();
 	foreach ( $selectors as $sel ) {
 		$val = function_exists( 'get_field' ) ? get_field( $sel, $post_id, false ) : '';
-		if ( is_string( $val ) && trim( $val ) !== '' ) return $val;
+		if ( is_string( $val ) && trim( $val ) !== '' && ! is_numeric( trim( $val ) ) ) return $val;
 		if ( is_array( $val ) ) {
-			$flat = array_filter( $val, 'is_string' );
+			// Accetta solo array di stringhe testuali: array di ID/oggetti sono relazioni, non estratto.
+			$flat = [];
+			foreach ( $val as $item ) {
+				if ( ! is_string( $item ) ) { $flat = []; break; }
+				if ( trim( $item ) !== '' && ! is_numeric( trim( $item ) ) ) $flat[] = $item;
+			}
 			if ( $flat ) return implode( "\n\n", $flat );
 		}
 	}
@@ -193,31 +198,104 @@ function cpc_extract_post_id_from_mixed( $val ) {
 	return 0;
 }
 
-/** Risolve post target */
-function cpc_resolve_target_post( $fields, $attributes = [] ) {
-	if ( ! empty( $fields['postId'] ) && get_post_status( $fields['postId'] ) === 'publish' ) return (int) $fields['postId'];
-	if ( ! empty( $fields['url'] ) ) {
-		$maybe = cpc_post_id_from_url( $fields['url'] );
-		if ( $maybe && get_post_status( $maybe ) === 'publish' ) return $maybe;
+/**
+ * Risolve il target con precedenza prevedibile:
+ * 1) target esplicito nel blocco (target_post_id, poi target_url, poi acf_key);
+ * 2) campi ACF del blocco (ACF Pro: postId/url e nomi generici);
+ * 3) relazione ACF sul contenuto ospite (selettori configurati);
+ * 4) nessun target.
+ * Un target esplicito ma non pubblicato/non risolvibile NON ripiega su altre sorgenti.
+ *
+ * @return array{id:int,reason:string} reason: ok|none|unpublished|invalid
+ */
+function cpc_resolve_target( $fields, $attributes = [] ) {
+	$check = function( $id ) {
+		$id = (int) $id;
+		if ( $id <= 0 || ! get_post( $id ) ) return [ 'id' => 0, 'reason' => 'invalid' ];
+		if ( get_post_status( $id ) !== 'publish' ) return [ 'id' => 0, 'reason' => 'unpublished' ];
+		return [ 'id' => $id, 'reason' => 'ok' ];
+	};
+
+	// 1) Target esplicito nel blocco (selezione nativa, senza ACF Pro).
+	if ( ! empty( $attributes['target_post_id'] ) ) {
+		return $check( $attributes['target_post_id'] );
+	}
+	if ( ! empty( $attributes['target_url'] ) && is_string( $attributes['target_url'] ) ) {
+		return $check( cpc_post_id_from_url( trim( $attributes['target_url'] ) ) );
+	}
+	if ( ! empty( $attributes['acf_key'] ) && is_string( $attributes['acf_key'] ) && function_exists( 'get_field' ) ) {
+		$maybe = cpc_extract_post_id_from_mixed( get_field( $attributes['acf_key'] ) );
+		if ( $maybe ) return $check( $maybe );
+		return [ 'id' => 0, 'reason' => 'invalid' ];
+	}
+
+	// 2) Campi ACF del blocco (presenti con ACF Pro) e nomi generici legacy.
+	if ( ! empty( $fields['postId'] ) ) {
+		return $check( cpc_extract_post_id_from_mixed( $fields['postId'] ) );
+	}
+	if ( ! empty( $fields['url'] ) && is_string( $fields['url'] ) ) {
+		return $check( cpc_post_id_from_url( trim( $fields['url'] ) ) );
 	}
 	foreach ( [ 'target','target_post','post','linked_post','relation','relationship','link','article' ] as $k ) {
-		if ( isset( $fields[ $k ] ) ) {
+		if ( isset( $fields[ $k ] ) && $fields[ $k ] !== '' && $fields[ $k ] !== null && $fields[ $k ] !== [] ) {
 			$maybe = cpc_extract_post_id_from_mixed( $fields[ $k ] );
-			if ( $maybe && get_post_status( $maybe ) === 'publish' ) return $maybe;
+			if ( $maybe ) return $check( $maybe );
 		}
 	}
+
+	// 3) Relazione ACF sul contenuto ospite, tramite selettori configurati (compatibilità).
 	$selectors = cpc_get_acf_selectors();
 	if ( function_exists( 'get_field' ) && $selectors ) {
 		foreach ( $selectors as $sel ) {
-			$maybe = isset( $fields[ $sel ] ) ? cpc_extract_post_id_from_mixed( $fields[ $sel ] ) : cpc_extract_post_id_from_mixed( get_field( $sel ) );
-			if ( $maybe && get_post_status( $maybe ) === 'publish' ) return $maybe;
+			$raw = isset( $fields[ $sel ] ) ? $fields[ $sel ] : get_field( $sel );
+			$maybe = cpc_extract_post_id_from_mixed( $raw );
+			if ( $maybe ) return $check( $maybe );
 		}
 	}
-	if ( ! empty( $attributes['acf_key'] ) && function_exists( 'get_field' ) ) {
-		$maybe = cpc_extract_post_id_from_mixed( get_field( $attributes['acf_key'] ) );
-		if ( $maybe && get_post_status( $maybe ) === 'publish' ) return $maybe;
+
+	return [ 'id' => 0, 'reason' => 'none' ];
+}
+
+/** Compatibilità: solo ID pubblicato o 0. */
+function cpc_resolve_target_post( $fields, $attributes = [] ) {
+	$resolved = cpc_resolve_target( $fields, $attributes );
+	return (int) $resolved['id'];
+}
+
+/** True in editor/anteprima REST o admin, per utenti che possono modificare contenuti. */
+function cpc_is_editor_context() {
+	if ( ! current_user_can( 'edit_posts' ) ) return false;
+	if ( is_admin() ) return true;
+	if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) return true;
+	if ( function_exists( 'is_preview' ) && is_preview() ) return true;
+	return false;
+}
+
+/**
+ * Attributi wrapper Gutenberg (align/spacing/className).
+ * In editor l'anteprima SSR è già dentro il wrapper di useBlockProps():
+ * lì restituiamo solo le classi della card per evitare wrapper annidati.
+ */
+function cpc_wrapper_attributes( $extra_class ) {
+	$is_ssr_edit = defined( 'REST_REQUEST' ) && REST_REQUEST
+		&& isset( $_REQUEST['context'] ) && $_REQUEST['context'] === 'edit'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	if ( $is_ssr_edit || ! function_exists( 'get_block_wrapper_attributes' ) ) {
+		return 'class="' . esc_attr( $extra_class ) . '"';
 	}
-	return 0;
+	return get_block_wrapper_attributes( [ 'class' => $extra_class ] );
+}
+
+/** Placeholder editor: chiaro, non sembra una card valida, mai mostrato ai visitatori. */
+function cpc_render_placeholder( $reason ) {
+	if ( $reason === 'unpublished' ) {
+		$message = __( 'Cross-posting Card: the selected target is not published, so nothing is shown to visitors. Publish it or choose another target in the block settings.', 'cross-posting-cards' );
+	} elseif ( $reason === 'invalid' ) {
+		$message = __( 'Cross-posting Card: the selected target could not be found, so nothing is shown to visitors. Choose a published post or page in the block settings.', 'cross-posting-cards' );
+	} else {
+		$message = __( 'Cross-posting Card: select a published post or page in the block settings, or set an ACF relationship field on this content. Nothing is shown to visitors until a valid target is selected.', 'cross-posting-cards' );
+	}
+	return '<div ' . cpc_wrapper_attributes( 'cpc-card cpc-card--empty' ) . '><p class="cpc-card__placeholder">'
+		. esc_html( $message ) . '</p></div>';
 }
 
 /** Render card */
@@ -225,7 +303,8 @@ function cpc_render_card( $post_id, $attributes = [] ) {
 	$title_html = cpc_get_title_link_html( $post_id );
 	$meta_html  = cpc_get_meta_html( $post_id );
 	$raw        = cpc_plain_text( cpc_get_source_content( $post_id ) );
-	$chars      = isset( $attributes['excerpt_chars'] ) ? (int) $attributes['excerpt_chars'] : null;
+	// excerpt_chars: assente o negativo = impostazione globale; 0 = nessun taglio; >0 = limite.
+	$chars      = ( isset( $attributes['excerpt_chars'] ) && (int) $attributes['excerpt_chars'] >= 0 ) ? (int) $attributes['excerpt_chars'] : null;
 	$excerpt    = cpc_snippet( $raw, $chars );
 	$img        = cpc_get_square_image_html( $post_id );
 	$media      = $img ? '<div class="cpc-card__media">' . $img . '</div>' : '';
@@ -235,11 +314,12 @@ function cpc_render_card( $post_id, $attributes = [] ) {
 	$btn_url    = get_permalink( $post_id );
 	$button_html = '';
 	if ( $show_btn && $btn_url ) {
-		if ( $btn_label === '' ) $btn_label = esc_html__( 'Learn more', 'cross-posting-cards' );
+		// Vuoto (o vecchio default inglese serializzato) = etichetta predefinita tradotta.
+		if ( $btn_label === '' || $btn_label === 'Learn more' ) $btn_label = __( 'Learn more', 'cross-posting-cards' );
 		$button_html = '<div class="cpc-card__actions"><a class="cpc-card__button" href="' . esc_url( $btn_url ) . '">' . esc_html( $btn_label ) . '</a></div>';
 	}
 
-	$html  = '<div class="cpc-card">';
+	$html  = '<div ' . cpc_wrapper_attributes( 'cpc-card' ) . '>';
 	$html .= $media;
 	$html .= '<div class="cpc-card__content">';
 	$html .= '<h3 class="cpc-card__heading">' . $title_html . '</h3>';
@@ -250,24 +330,22 @@ function cpc_render_card( $post_id, $attributes = [] ) {
 	return $html;
 }
 
-/** Render blocco — nessun wrapper extra */
+/** Render blocco */
 function cpc_render_block( $attributes, $content = '', $block = null ) {
 	try {
-		$fields  = function_exists( 'get_fields' ) ? (array) get_fields() : [];
-		$post_id = cpc_resolve_target_post( $fields, $attributes );
-		if ( ! $post_id ) {
-			$current = get_the_ID();
-			if ( $current && get_post_status( $current ) === 'publish' ) $post_id = $current;
+		$fields   = function_exists( 'get_fields' ) ? (array) get_fields() : [];
+		$resolved = cpc_resolve_target( $fields, is_array( $attributes ) ? $attributes : [] );
+		if ( ! $resolved['id'] ) {
+			// Nessun fallback al contenuto corrente: ai visitatori non mostriamo nulla.
+			return cpc_is_editor_context() ? cpc_render_placeholder( $resolved['reason'] ) : '';
 		}
-		$inner = $post_id
-			? cpc_render_card( $post_id, $attributes )
-			: '<div class="cpc-card cpc-card--empty" style="opacity:.7">' . esc_html__( 'No post selected', 'cross-posting-cards' ) . '</div>';
-
-		// ✅ nessun wrapper extra: Gutenberg lo aggiunge (apiVersion 2)
-		return $inner;
+		return cpc_render_card( $resolved['id'], $attributes );
 	} catch ( Throwable $e ) {
-		return '<div class="cpc-card cpc-card--error" style="color:#a00;background:#fee;padding:.75rem;border:1px solid #f99;">'
-		     . esc_html__( 'Block rendering error:', 'cross-posting-cards' ) . ' ' . esc_html( $e->getMessage() ) . '</div>';
+		error_log( '[Cross-posting Cards] Block rendering error: ' . $e->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+		if ( ! cpc_is_editor_context() ) return '';
+		return '<div ' . cpc_wrapper_attributes( 'cpc-card cpc-card--error' ) . '><p class="cpc-card__placeholder">'
+			. esc_html__( 'Cross-posting Card: rendering error. Details are available in the PHP error log.', 'cross-posting-cards' )
+			. ' ' . esc_html( $e->getMessage() ) . '</p></div>';
 	}
 }
 
@@ -276,14 +354,15 @@ add_action( 'init', function() {
 	wp_register_script(
 		'cpc-editor',
 		plugins_url( 'build/editor.js', __FILE__ ),
-		[ 'wp-blocks', 'wp-element', 'wp-i18n', 'wp-components', 'wp-block-editor', 'wp-server-side-render' ],
-		'1.2',
+		[ 'wp-blocks', 'wp-element', 'wp-i18n', 'wp-components', 'wp-block-editor', 'wp-server-side-render', 'wp-api-fetch' ],
+		'1.1.0',
 		true
 	);
 
 	wp_localize_script( 'cpc-editor', 'cpcBlockData', [
-		'acfSelectors' => cpc_get_acf_selectors(),
-		'settingsUrl'  => admin_url( 'options-general.php?page=cpc-settings' ),
+		'acfSelectors'       => cpc_get_acf_selectors(),
+		'settingsUrl'        => admin_url( 'options-general.php?page=cpc-settings' ),
+		'globalExcerptChars' => (int) cpc_get_options()['excerpt_chars'],
 	] );
 
 	if ( function_exists( 'wp_set_script_translations' ) ) {
@@ -301,7 +380,8 @@ add_action( 'init', function() {
 .cpc-card__excerpt{margin:.5rem 0 0}
 .cpc-card__actions{margin-top:.5rem}
 .cpc-card__button{display:inline-block;padding:.4rem .75rem;border:1px solid #ccd;border-radius:4px;text-decoration:none}
-.cpc-card--empty,.cpc-card--error{border:1px dashed #ccd;padding:.75rem;border-radius:6px}
+.cpc-card--empty,.cpc-card--error{display:block;border:1px dashed #ccd;padding:.75rem;border-radius:6px}
+.cpc-card__placeholder{margin:0}
 @media (max-width:480px){.cpc-card{grid-template-columns:1fr}.cpc-card__media img{width:100%;height:auto}}
 ";
 	wp_register_style( 'cpc-inline', false );
@@ -332,15 +412,24 @@ add_action( 'enqueue_block_editor_assets', function () {
 
 		// --- Stringhe del blocco nell’editor (editor.js) ---
 		"Cross-posting Card" => [ "Card di Cross-posting" ],
-		"Excerpt length (characters)" => [ "Lunghezza estratto (caratteri)" ],
-		"0 = no trimming" => [ "0 = nessun taglio" ],
-		"Button label" => [ "Testo del pulsante" ],
-		"Learn more" => [ "Scopri di più" ],
-		"No ACF selectors found. Add them in Settings \u2192 Cross-posting Cards." => [ "Nessun selettore ACF trovato. Aggiungili in Impostazioni \u2192 Cross-posting Cards." ],
-		"Open settings" => [ "Apri impostazioni" ],
-		"Preferred ACF field (target)" => [ "Campo ACF preferito (destinazione)" ],
-		"Show button" => [ "Mostra pulsante" ],
+		"Target content" => [ "Contenuto di destinazione" ],
+		"Target post or page" => [ "Articolo o pagina di destinazione" ],
+		"Type at least 2 characters and choose a published post or page. This takes precedence over ACF fields." => [ "Digita almeno 2 caratteri e scegli un articolo o una pagina pubblicati. Questa scelta ha precedenza sui campi ACF." ],
+		"Search published content…" => [ "Cerca contenuti pubblicati…" ],
+		"Target URL (optional)" => [ "URL di destinazione (opzionale)" ],
+		"Used only if no post is selected above. Must point to a local published post or page." => [ "Usato solo se sopra non è selezionato alcun contenuto. Deve puntare a un articolo o una pagina locali pubblicati." ],
+		"ACF relationship field on this content (optional)" => [ "Campo relazione ACF su questo contenuto (opzionale)" ],
+		"Advanced/legacy: an ACF post object or relationship field on the current content. Used only if no target is selected above." => [ "Avanzato/legacy: campo ACF post object o relazione sul contenuto corrente. Usato solo se sopra non è selezionata alcuna destinazione." ],
 		"— Select ACF field —" => [ "— Seleziona campo ACF —" ],
+		"No ACF excerpt fields configured. The card will use the target content; you can add excerpt fields in Settings \u2192 Cross-posting Cards." => [ "Nessun campo ACF per l’estratto configurato. La card userà il contenuto di destinazione; puoi aggiungere campi per l’estratto in Impostazioni \u2192 Cross-posting Cards." ],
+		"Open settings" => [ "Apri impostazioni" ],
+		"Card options" => [ "Opzioni card" ],
+		"Excerpt length (characters)" => [ "Lunghezza estratto (caratteri)" ],
+		"Empty = global setting (%d characters). 0 = no trimming." => [ "Vuoto = impostazione globale (%d caratteri). 0 = nessun taglio." ],
+		"Show button" => [ "Mostra pulsante" ],
+		"Button label" => [ "Testo del pulsante" ],
+		"Leave empty to use the default label." => [ "Lascia vuoto per usare il testo predefinito." ],
+		"Learn more" => [ "Scopri di più" ],
 
 		// --- (Opzionali) stringhe lato PHP, non fanno male anche in JS ---
 		"Untitled" => [ "Senza titolo" ],

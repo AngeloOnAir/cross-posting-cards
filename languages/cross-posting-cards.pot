@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Cross-posting Cards 1.0\n"
+"Project-Id-Version: Cross-posting Cards 1.1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: \n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -118,4 +118,67 @@ msgid ""
 "example:\n"
 "field_summary\n"
 "custom_excerpt"
+msgstr ""
+
+msgid "Gutenberg dynamic block for cross-post summaries/cards. Select the target in the block or via an ACF relationship field; excerpt fields configurable under Settings → Cross-posting Cards."
+msgstr ""
+
+msgid "Displays a card linking to another post or page, selected in the block or provided by an ACF relationship field."
+msgstr ""
+
+msgid "Cross-posting Card: select a published post or page in the block settings, or set an ACF relationship field on this content. Nothing is shown to visitors until a valid target is selected."
+msgstr ""
+
+msgid "Cross-posting Card: the selected target is not published, so nothing is shown to visitors. Publish it or choose another target in the block settings."
+msgstr ""
+
+msgid "Cross-posting Card: the selected target could not be found, so nothing is shown to visitors. Choose a published post or page in the block settings."
+msgstr ""
+
+msgid "Cross-posting Card: rendering error. Details are available in the PHP error log."
+msgstr ""
+
+msgid "Select the target post or page directly in the block. These settings control the excerpt source fields and the card metadata."
+msgstr ""
+
+msgid "ACF excerpt fields (one per line)"
+msgstr ""
+
+msgid "Text fields read from the target content, in order: the first non-empty one becomes the excerpt. If none matches, the target content is used. For compatibility, an ACF relationship field on the host content listed here can still provide the target when none is selected in the block."
+msgstr ""
+
+msgid "Default for blocks without their own excerpt length. 0 disables trimming."
+msgstr ""
+
+msgid "Target content"
+msgstr ""
+
+msgid "Target post or page"
+msgstr ""
+
+msgid "Type at least 2 characters and choose a published post or page. This takes precedence over ACF fields."
+msgstr ""
+
+msgid "Search published content…"
+msgstr ""
+
+msgid "Used only if no post is selected above. Must point to a local published post or page."
+msgstr ""
+
+msgid "ACF relationship field on this content (optional)"
+msgstr ""
+
+msgid "Advanced/legacy: an ACF post object or relationship field on the current content. Used only if no target is selected above."
+msgstr ""
+
+msgid "No ACF excerpt fields configured. The card will use the target content; you can add excerpt fields in Settings → Cross-posting Cards."
+msgstr ""
+
+msgid "Card options"
+msgstr ""
+
+msgid "Empty = global setting (%d characters). 0 = no trimming."
+msgstr ""
+
+msgid "Leave empty to use the default label."
 msgstr ""

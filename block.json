@@ -1,21 +1,62 @@
 {
   "apiVersion": 2,
-  "name": "cpc/cross-posting-card",
-  "title": "Cross-posting Card",
-  "category": "widgets",
-  "icon": "id-alt",
-  "description": "Displays a 400×400 card linking to another post or cross-post.",
-  "textdomain": "cross-posting-cards",
-  "keywords": ["cross-post", "card", "post", "featured", "cpc"],
   "attributes": {
-    "acf_key":       { "type": "string",  "default": "" },
-    "excerpt_chars": { "type": "number",  "default": 240 },
-    "show_button":   { "type": "boolean", "default": false },
-    "button_label":  { "type": "string",  "default": "Learn more" }
+    "acf_key": {
+      "default": "",
+      "type": "string"
+    },
+    "button_label": {
+      "default": "",
+      "type": "string"
+    },
+    "excerpt_chars": {
+      "default": -1,
+      "type": "number"
+    },
+    "show_button": {
+      "default": false,
+      "type": "boolean"
+    },
+    "target_post_id": {
+      "default": 0,
+      "type": "number"
+    },
+    "target_title": {
+      "default": "",
+      "type": "string"
+    },
+    "target_url": {
+      "default": "",
+      "type": "string"
+    }
   },
+  "category": "widgets",
+  "description": "Displays a card linking to another post or page, selected in the block or provided by an ACF relationship field.",
+  "editorScript": "cpc-editor",
+  "icon": "id-alt",
+  "keywords": [
+    "cross-post",
+    "card",
+    "post",
+    "related",
+    "featured",
+    "cpc"
+  ],
+  "name": "cpc/cross-posting-card",
   "supports": {
-    "align": ["left", "center", "right", "wide", "full"],
-    "spacing": { "margin": true, "padding": true }
+    "align": [
+      "left",
+      "center",
+      "right",
+      "wide",
+      "full"
+    ],
+    "className": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    }
   },
-  "editorScript": "cpc-editor"
+  "textdomain": "cross-posting-cards",
+  "title": "Cross-posting Card"
 }

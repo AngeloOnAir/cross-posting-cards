@@ -6,7 +6,8 @@ if ( ! defined( 'ABSPATH' ) ) exit;
  */
 function cpc_settings_defaults() {
     return array(
-        'acf_selectors'      => array(), // array di righe (chiavi/nomi ACF)
+        'acf_selectors'      => array(), // campi ACF sorgente estratto (chiavi/nomi), uno per riga
+        'fallback_selector'  => '', // legacy: preservato al salvataggio per non perdere configurazioni esistenti
         'excerpt_chars'      => 240,
         'show_author'        => 1,
         'show_published'     => 1,
@@ -46,6 +47,11 @@ function cpc_sanitize_options( $value ) {
         $sel = array_slice( array_values( array_unique( $sel ) ), 0, 50 );
     }
 
+    $existing = get_option( 'cpc_options', array() );
+    if ( ! isset( $value['fallback_selector'] ) && is_array( $existing ) && isset( $existing['fallback_selector'] ) ) {
+        $value['fallback_selector'] = $existing['fallback_selector'];
+    }
+
     $out = array(
         'acf_selectors'      => $sel,
         'excerpt_chars'      => isset( $value['excerpt_chars'] ) ? max( 0, (int) $value['excerpt_chars'] ) : (int) $defaults['excerpt_chars'],
@@ -55,6 +61,7 @@ function cpc_sanitize_options( $value ) {
         'placeholder_author' => isset( $value['placeholder_author'] ) ? sanitize_text_field( $value['placeholder_author'] ) : '',
         'placeholder_date'   => isset( $value['placeholder_date'] ) ? sanitize_text_field( $value['placeholder_date'] ) : '',
         'placeholder_terms'  => isset( $value['placeholder_terms'] ) ? sanitize_text_field( $value['placeholder_terms'] ) : '',
+        'fallback_selector'  => isset( $value['fallback_selector'] ) ? sanitize_text_field( $value['fallback_selector'] ) : ( isset( $defaults['fallback_selector'] ) ? $defaults['fallback_selector'] : '' ),
     );
 
     return wp_parse_args( $out, $defaults );
@@ -124,7 +131,7 @@ add_action( 'admin_init', function() {
         'cpc_main_section',
         __( 'Cross-posting Cards – Options', 'cross-posting-cards' ),
         function () {
-            echo '<p>'. esc_html__( 'Configure how the Cross-posting Card collects and displays content.', 'cross-posting-cards' ) .'</p>';
+            echo '<p>'. esc_html__( 'Select the target post or page directly in the block. These settings control the excerpt source fields and the card metadata.', 'cross-posting-cards' ) .'</p>';
         },
         'cpc_settings_page'
     );
@@ -132,7 +139,7 @@ add_action( 'admin_init', function() {
     // ACF selectors (textarea)
     add_settings_field(
         'cpc_acf_selectors',
-        __( 'ACF selectors (one per line)', 'cross-posting-cards' ),
+        __( 'ACF excerpt fields (one per line)', 'cross-posting-cards' ),
         function () {
             $opts = get_option( 'cpc_options', cpc_settings_defaults() );
             $value = '';
@@ -143,7 +150,7 @@ add_action( 'admin_init', function() {
                 '<textarea name="cpc_options[acf_selectors]" rows="6" cols="60" class="large-text code" placeholder="%s">%s</textarea><p class="description">%s</p>',
                 esc_attr__( "example:\nfield_summary\ncustom_excerpt", 'cross-posting-cards' ),
                 esc_textarea( $value ),
-                esc_html__( 'The first non-empty field will be used. If none matches, the post content will be used as fallback.', 'cross-posting-cards' )
+                esc_html__( 'Text fields read from the target content, in order: the first non-empty one becomes the excerpt. If none matches, the target content is used. For compatibility, an ACF relationship field on the host content listed here can still provide the target when none is selected in the block.', 'cross-posting-cards' )
             );
         },
         'cpc_settings_page',
@@ -161,7 +168,7 @@ add_action( 'admin_init', function() {
                 '<input type="number" min="0" step="1" name="cpc_options[excerpt_chars]" value="%d" class="small-text" />',
                 $val
             );
-            echo ' <p class="description">'. esc_html__( '0 disables trimming.', 'cross-posting-cards' ) .'</p>';
+            echo ' <p class="description">'. esc_html__( 'Default for blocks without their own excerpt length. 0 disables trimming.', 'cross-posting-cards' ) .'</p>';
         },
         'cpc_settings_page',
         'cpc_main_section'
